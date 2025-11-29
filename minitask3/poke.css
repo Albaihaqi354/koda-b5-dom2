@@ -57,6 +57,12 @@ header {
   color: white;
 }
 
+#filter {
+  width: 200px;
+  height: 30px;
+  background-color: #6DC3BB;
+}
+
 .type.normal { background: #A8A77A; }
 .type.fire { background: #EE8130; }
 .type.water { background: #6390F0; }

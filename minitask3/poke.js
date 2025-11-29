@@ -1,4 +1,5 @@
 const grid = document.getElementById("grid");
+const typeFilter = document.getElementById("filter");
 
 const colours = {
   normal: '#A8A77A',
@@ -21,12 +22,12 @@ const colours = {
   fairy: '#D685AD',
 };
 
+const pokemonList = [];
+
 async function getPokemon() {
   try {
     const res = await fetch("https://pokeapi.co/api/v2/pokemon?limit=30");
     const data = await res.json();
-
-    const pokemonList = [];
 
     for (let item of data.results) {
       const detailRes = await fetch(item.url);
@@ -34,34 +35,60 @@ async function getPokemon() {
       pokemonList.push(detail);
     }
 
-    pokemonList.forEach(po => {
-      const card = document.createElement("div");
-      card.className = "pokemon";
-
-      const img = document.createElement("img");
-      img.src = po.sprites.front_shiny;
-      img.alt = po.name;
-
-      const name = document.createElement("h3");
-      name.textContent = po.name;
-
-      const typebox = document.createElement("div");
-      po.types.forEach(typ => {
-        const span = document.createElement("span");
-        span.className = `type ${typ.type.name}`;
-        span.textContent = typ.type.name;
-        typebox.appendChild(span);
-      });
-
-      card.appendChild(img);
-      card.appendChild(name);
-      card.appendChild(typebox);
-      grid.appendChild(card);
-    });
-
+    resPokemon(pokemonList);
   } catch (error) {
     console.log(error);
   }
 }
+
+function clearGrid() {
+  grid.textContent = "";
+}
+
+function resPokemon(list) {
+  clearGrid();
+
+  list.forEach(po => {
+    const card = document.createElement("div");
+    card.className = "pokemon";
+
+    const img = document.createElement("img");
+    img.src = po.sprites.front_shiny;
+    img.alt = po.name;
+
+    const name = document.createElement("h3");
+    name.textContent = po.name;
+
+    const typebox = document.createElement("div");
+    po.types.forEach(typ => {
+      const span = document.createElement("span");
+      span.className = `type ${typ.type.name}`;
+      span.textContent = typ.type.name;
+      typebox.appendChild(span);
+    });
+
+    card.appendChild(img);
+    card.appendChild(name);
+    card.appendChild(typebox);
+    grid.appendChild(card);
+  });
+}
+
+function filterPokemon(type) {
+  if (type === "all") {
+    resPokemon(pokemonList);
+    return;
+  }
+
+  const filterAdd = pokemonList.filter(po =>
+    po.types.some(t => t.type.name === type)
+  );
+
+  resPokemon(filterAdd);
+}
+
+typeFilter.addEventListener("change", event => {
+  filterPokemon(event.target.value);
+});
 
 getPokemon();
